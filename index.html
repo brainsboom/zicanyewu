@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>羊城支行不良贷款清收管理</title>
+  <style>
+    :root {
+      --ink:#142235; --muted:#64758a; --line:#d8e1eb; --bg:#eef3f8;
+      --panel:#fff; --red:#176bce; --red-soft:#edf6ff; --blue:#00a0b2;
+      --cyan:#e8f8fa; --yellow:#fff7df; --green:#138b68; --navy:#101b2d;
+      --violet:#6559c7; --shadow:0 10px 28px rgba(20,42,70,.10);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; color:var(--ink); background:var(--bg); font-size:15px; line-height:1.55; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .app-header { height:72px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; color:#fff; background:var(--navy); border-bottom:3px solid #18b9c7; box-shadow:0 3px 16px rgba(10,26,48,.24); }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:6px; background:#1674d1; color:#fff; font-weight:800; box-shadow:0 0 0 1px rgba(82,214,230,.35),0 0 18px rgba(23,116,209,.35); }
+    .brand strong { display:block; font-size:20px; font-weight:800; letter-spacing:0; }
+    .brand span { display:block; margin-top:2px; font-size:13px; opacity:.78; }
+    .operator { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .operator i { width:30px; height:30px; border-radius:50%; background:#e9edf2; color:#283548; display:grid; place-items:center; font-style:normal; font-weight:700; }
+    .role-bar { height:50px; padding:0 24px; display:flex; align-items:stretch; gap:22px; background:#fff; border-bottom:1px solid var(--line); }
+    .role-tab { height:50px; padding:0 3px; border:0; border-bottom:3px solid transparent; background:transparent; color:#52657a; border-radius:0; font-size:15px; }
+    .role-tab.active { color:var(--red); border-bottom-color:var(--red); font-weight:700; }
+    main { display:none; padding:18px 22px 28px; max-width:1920px; margin:0 auto; }
+    main.active { display:block; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:7px; box-shadow:0 2px 8px rgba(20,35,55,.035); }
+    .panel-head { min-height:54px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #e8ecf1; }
+    .panel-title strong { display:block; font-size:16px; font-weight:800; color:#17283e; }
+    .panel-title span { display:block; color:var(--muted); font-size:13px; margin-top:3px; }
+    .btn { height:36px; border:1px solid #c6d2df; background:#fff; color:#30445d; border-radius:5px; padding:0 13px; font-weight:600; }
+    .btn.primary { border-color:var(--red); background:var(--red); color:#fff; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .icon-btn { width:34px; height:34px; padding:0; display:grid; place-items:center; border:1px solid #cfd6df; background:#fff; border-radius:6px; font-size:18px; }
+    input,select,textarea { border:1px solid #cfd6df; border-radius:6px; background:#fff; color:var(--ink); }
+    input,select { height:36px; padding:0 11px; }
+    textarea { width:100%; padding:9px 10px; resize:vertical; min-height:72px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:12px; margin-bottom:14px; }
+    .stat { position:relative; padding:15px 17px; min-height:82px; overflow:hidden; background:#fff; border:1px solid var(--line); border-top:3px solid #8c99a9; border-radius:7px; box-shadow:0 2px 8px rgba(20,35,55,.035); }
+    .stat:nth-child(2) { border-top-color:var(--red); }
+    .stat:nth-child(3) { border-top-color:var(--blue); }
+    .stat:nth-child(4) { border-top-color:var(--green); }
+    .stat span { display:block; color:var(--muted); font-size:13px; }
+    .stat strong { display:block; margin-top:8px; font-size:24px; line-height:1; position:relative; z-index:1; font-weight:800; }
+    .workspace { display:grid; grid-template-columns:320px minmax(0,1fr); gap:14px; align-items:start; }
+    .case-side { min-height:690px; overflow:hidden; }
+    .case-search { padding:10px; display:grid; grid-template-columns:1fr 96px; gap:7px; border-bottom:1px solid var(--line); }
+    .case-search input { grid-column:1/-1; width:100%; }
+    .case-search select { width:100%; }
+    .case-list { max-height:594px; overflow:auto; }
+    .case-item { width:100%; padding:11px 12px; text-align:left; border:0; border-bottom:1px solid #edf0f4; background:#fff; }
+    .case-item:hover { background:#f8fafc; }
+    .case-item.active { background:#edf6ff; box-shadow:inset 3px 0 var(--red); }
+    .case-item-head { display:flex; justify-content:space-between; gap:8px; }
+    .case-item-head strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .money { color:var(--red); font-weight:700; white-space:nowrap; }
+    .case-meta { color:var(--muted); font-size:13px; margin-top:6px; line-height:1.65; }
+    .flow-panel { overflow:hidden; }
+    .flow-toolbar { display:flex; gap:7px; align-items:center; }
+    .focus-note { padding:9px 14px; min-height:42px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:#f7faff; color:#52657a; font-size:13px; }
+    .flow-wrap { height:650px; overflow:auto; cursor:grab; background:#e8edf2; user-select:none; }
+    .flow-wrap.dragging { cursor:grabbing; }
+    .flow { position:relative; width:3700px; height:1100px; transform-origin:0 0; background-color:#f9fafb; background-image:linear-gradient(#edf0f3 1px,transparent 1px),linear-gradient(90deg,#edf0f3 1px,transparent 1px); background-size:24px 24px; }
+    .flow-lane { position:absolute; z-index:0; border:1px solid #e2e7ec; border-radius:8px; background:rgba(255,255,255,.68); }
+    .flow-lane span { position:absolute; left:14px; top:11px; padding-left:9px; border-left:3px solid #98a5b5; color:#627083; font-size:12px; font-weight:700; }
+    .flow-lane.prelitigation { background:rgba(255,249,232,.62); }
+    .flow-lane.prelitigation span { border-left-color:#c99320; }
+    .flow-lane.litigation { background:rgba(237,246,250,.65); }
+    .flow-lane.litigation span { border-left-color:#397d96; }
+    .flow-lane.execution { background:rgba(242,248,245,.72); }
+    .flow-lane.execution span { border-left-color:var(--green); }
+    .flow svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+    .flow-line { fill:none; stroke:#7f8da0; stroke-width:2.2; }
+    .flow-line.active { stroke:var(--red); stroke-width:3; }
+    .edge-label { position:absolute; padding:3px 8px; border:1px solid #d4dae3; border-radius:4px; background:#fff; color:#526073; font-size:12px; font-weight:600; transform:translate(-50%,-50%); z-index:2; box-shadow:0 2px 5px rgba(25,38,55,.06); }
+    .node { position:absolute; width:172px; height:94px; padding:12px 13px; text-align:left; border:1px solid #aeb8c5; border-left:4px solid #758398; border-radius:6px; background:#fff; box-shadow:0 5px 14px rgba(24,39,58,.10); z-index:3; transition:transform .16s,box-shadow .16s; }
+    .node:hover { transform:translateY(-2px); box-shadow:0 9px 20px rgba(24,39,58,.14); }
+    .node.decision { background:#f0f8f8; border-left-color:#2c8991; }
+    .node.current { border-color:var(--red); border-left-color:var(--red); box-shadow:0 0 0 3px rgba(23,107,206,.13),var(--shadow); }
+    .node.past { background:#f1f8f5; border-left-color:var(--green); }
+    .node.next { background:#fff9e8; border-left-color:#c69324; }
+    .node.hidden { display:none; }
+    .node-name { font-weight:800; font-size:15px; line-height:1.35; }
+    .node-type { color:var(--muted); font-size:12px; margin-top:4px; }
+    .node-foot { position:absolute; left:12px; right:12px; bottom:8px; display:flex; justify-content:space-between; color:#697587; font-size:12px; }
+    .badge { min-width:26px; text-align:center; padding:2px 6px; border-radius:10px; background:#e9edf2; color:#445163; font-weight:700; }
+    .upload-layout { display:grid; grid-template-columns:360px minmax(0,1fr); gap:12px; }
+    .upload-box { padding:20px; }
+    .drop { padding:30px 18px; text-align:center; border:1px dashed #aeb8c5; background:#fafbfd; border-radius:7px; }
+    .drop strong { display:block; margin-bottom:8px; }
+    .drop p { color:var(--muted); line-height:1.7; font-size:12px; }
+    .drop input { width:100%; padding:5px; height:auto; }
+    .upload-action { display:flex; margin-top:12px; gap:8px; }
+    .template-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+    .upload-message { margin-top:12px; color:var(--muted); line-height:1.6; }
+    .table-wrap { overflow:auto; max-height:680px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th { position:sticky; top:0; z-index:2; background:#f3f7fb; color:#42566f; font-weight:800; }
+    th,td { padding:10px 11px; border-bottom:1px solid #e2e8ef; text-align:left; white-space:nowrap; }
+    tr:hover td { background:#fafbfd; }
+    .summary-table td:nth-child(even) { font-variant-numeric:tabular-nums; text-align:right; }
+    #assetView { max-width:none; min-height:calc(100vh - 122px); padding:22px 26px 34px; color:#dcecff; background-color:#071423; background-image:linear-gradient(rgba(46,128,179,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(46,128,179,.075) 1px,transparent 1px); background-size:32px 32px; }
+    .asset-heading { min-height:92px; display:flex; align-items:flex-start; justify-content:space-between; gap:24px; padding:5px 2px 18px; border-bottom:1px solid rgba(73,154,205,.25); }
+    .asset-eyebrow { display:block; margin-bottom:5px; color:#30d4df; font-size:12px; font-weight:800; }
+    .asset-heading h1 { margin:0; color:#f1f8ff; font-size:27px; line-height:1.3; font-weight:800; }
+    .asset-heading p { margin:6px 0 0; color:#7897b4; font-size:14px; }
+    .dashboard-status { min-width:220px; padding:12px 15px; display:grid; grid-template-columns:12px 1fr; gap:3px 8px; align-items:center; border:1px solid rgba(55,169,204,.3); border-radius:6px; background:rgba(9,31,50,.78); }
+    .dashboard-status i { width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 12px #34d399; }
+    .dashboard-status span { color:#a8c0d6; font-size:13px; font-weight:700; }
+    .dashboard-status strong { grid-column:2; color:#5f86a5; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .asset-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:16px 0; }
+    .asset-kpi { position:relative; min-height:120px; padding:18px 20px; overflow:hidden; border:1px solid rgba(64,137,188,.31); border-radius:6px; background:linear-gradient(135deg,rgba(15,42,65,.96),rgba(9,27,45,.96)); box-shadow:inset 0 1px rgba(130,207,255,.07),0 10px 28px rgba(0,0,0,.16); }
+    .asset-kpi::before { content:""; position:absolute; left:0; top:0; width:42px; height:2px; background:var(--accent,#27c5d4); box-shadow:0 0 12px var(--accent,#27c5d4); }
+    .asset-kpi span { display:block; color:#8da9c1; font-size:14px; font-weight:700; }
+    .asset-kpi strong { display:block; margin-top:10px; color:#f4f9ff; font-size:28px; line-height:1.15; font-weight:800; font-variant-numeric:tabular-nums; }
+    .asset-kpi small { display:block; margin-top:8px; color:#587693; font-size:12px; }
+    .asset-kpi > i { position:absolute; right:-18px; bottom:-32px; width:100px; height:100px; border:18px solid color-mix(in srgb,var(--accent) 18%,transparent); border-radius:50%; }
+    .dashboard-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px; }
+    .dashboard-panel { overflow:hidden; border:1px solid rgba(62,139,192,.29); border-radius:6px; background:rgba(8,27,44,.94); box-shadow:inset 0 1px rgba(143,211,255,.055),0 12px 30px rgba(0,0,0,.16); }
+    .dashboard-panel-head { min-height:62px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(62,139,192,.2); background:linear-gradient(90deg,rgba(31,91,128,.13),transparent); }
+    .dashboard-panel-head strong { display:block; color:#e7f3ff; font-size:16px; font-weight:800; }
+    .dashboard-panel-head span { display:block; margin-top:3px; color:#6485a1; font-size:12px; }
+    .dashboard-panel-head em { padding:3px 8px; border:1px solid rgba(48,212,223,.25); border-radius:3px; color:#36c8d4; background:rgba(25,143,157,.08); font-size:11px; font-style:normal; font-weight:700; white-space:nowrap; }
+    .phase-panel { grid-column:span 8; min-height:284px; }
+    .amount-panel { grid-column:span 4; min-height:284px; }
+    .progress-panel { grid-column:span 7; min-height:390px; }
+    .mix-panel { grid-column:span 5; min-height:390px; }
+    .institution-panel { grid-column:span 8; min-height:350px; }
+    .guarantee-panel { grid-column:span 4; min-height:350px; }
+    .summary-panel { margin-top:14px; }
+    .phase-pipeline { min-height:220px; padding:28px 18px 20px; display:flex; align-items:center; justify-content:space-between; gap:18px; overflow:auto; }
+    .phase-step { position:relative; min-width:120px; flex:1; text-align:center; }
+    .phase-step:not(:last-child)::after { content:""; position:absolute; left:calc(50% + 41px); right:calc(-50% + 41px); top:35px; height:1px; background:linear-gradient(90deg,#2489bb,#2b536c); }
+    .phase-step:not(:last-child)::before { content:""; position:absolute; z-index:1; right:calc(-50% + 38px); top:31px; border-left:6px solid #2b7696; border-top:4px solid transparent; border-bottom:4px solid transparent; }
+    .phase-index { position:relative; z-index:2; width:70px; height:70px; margin:0 auto 12px; display:grid; place-content:center; border:1px solid var(--accent); border-radius:50%; color:#eaf8ff; background:#0b253b; box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 13%,transparent),0 0 16px color-mix(in srgb,var(--accent) 18%,transparent); }
+    .phase-index strong { font-size:21px; line-height:1; }
+    .phase-index span { margin-top:3px; color:#7698b1; font-size:10px; }
+    .phase-step h3 { margin:0; color:#cfe0ef; font-size:14px; font-weight:800; }
+    .phase-step p { margin:5px 0 0; color:#6686a0; font-size:11px; white-space:nowrap; }
+    .donut-layout { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+    .donut { position:relative; width:142px; height:142px; flex:0 0 auto; border-radius:50%; background:conic-gradient(#a7b0bd 0 100%); }
+    .donut::after { content:""; position:absolute; inset:25px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px #edf0f3; }
+    .donut-center { position:absolute; inset:0; z-index:1; display:grid; place-content:center; text-align:center; pointer-events:none; }
+    .donut-center strong { font-size:22px; }
+    .donut-center span { margin-top:2px; color:var(--muted); font-size:11px; }
+    .chart-legend { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
+    .legend-item { display:flex; align-items:center; gap:7px; min-width:0; color:#596579; font-size:11px; }
+    .legend-item i { width:9px; height:9px; flex:0 0 auto; border-radius:2px; }
+    .legend-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .legend-item strong { margin-left:auto; color:var(--ink); }
+    #assetView .dashboard-donut-layout { min-height:220px; padding:18px; flex-direction:row; gap:24px; }
+    #assetView .donut { box-shadow:0 0 28px rgba(44,174,216,.09); }
+    #assetView .donut::after { background:#091d30; box-shadow:0 0 0 1px rgba(92,165,208,.19),inset 0 0 18px rgba(31,101,141,.14); }
+    #assetView .donut-center strong { color:#eff8ff; font-size:21px; }
+    #assetView .donut-center span { color:#6686a0; font-size:11px; }
+    #assetView .chart-legend { gap:9px 14px; }
+    #assetView .legend-item { color:#89a5bc; font-size:12px; }
+    #assetView .legend-item i { box-shadow:0 0 8px currentColor; }
+    #assetView .legend-item strong { color:#dcecff; }
+    .rank-chart { padding:18px 18px 15px; display:flex; flex-direction:column; gap:11px; }
+    .rank-row { display:grid; grid-template-columns:26px minmax(110px,1.15fr) minmax(150px,2fr) 120px; gap:10px; align-items:center; min-height:23px; }
+    .rank-no { color:#5f819d; font-size:12px; font-weight:800; }
+    .rank-row:nth-child(-n+3) .rank-no { color:#31d0dc; }
+    .rank-name { overflow:hidden; color:#b7ccdd; font-size:12px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .rank-track { height:8px; overflow:hidden; border-radius:2px; background:#102c44; }
+    .rank-track i { display:block; height:100%; background:linear-gradient(90deg,#1771c8,#25cad5); box-shadow:0 0 9px rgba(37,202,213,.32); }
+    .rank-value { color:#dcecff; font-size:12px; text-align:right; font-variant-numeric:tabular-nums; }
+    .dual-donuts { min-height:326px; padding:16px 12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .dual-donuts > div { min-width:0; display:flex; flex-direction:column; align-items:center; }
+    .mini-chart-title { margin-bottom:11px; color:#91acc2; font-size:13px; font-weight:800; }
+    #assetView .mini-donut { width:126px; height:126px; }
+    #assetView .mini-donut::after { inset:23px; }
+    #assetView .chart-legend.compact { grid-template-columns:1fr; margin-top:14px; padding:0 6px; }
+    .institution-list { display:flex; flex-direction:column; gap:13px; padding:18px; }
+    .institution-head { display:flex; justify-content:space-between; gap:10px; font-size:12px; }
+    .institution-head span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .institution-head strong { color:#495568; }
+    .progress-track { height:7px; overflow:hidden; border-radius:4px; background:#edf0f3; }
+    .progress-track i { display:block; height:100%; border-radius:4px; background:#647b96; }
+    #assetView .institution-head span { color:#9db6ca; font-weight:700; }
+    #assetView .institution-head strong { color:#dcecff; font-variant-numeric:tabular-nums; }
+    #assetView .progress-track { background:#102b42; border-radius:2px; }
+    #assetView .progress-track i { border-radius:2px; background:linear-gradient(90deg,#6559c7,#28bfc9); box-shadow:0 0 8px rgba(40,191,201,.24); }
+    #assetView .summary-panel .table-wrap { max-height:580px; }
+    #assetView table { color:#9eb7ca; background:#091c2d; }
+    #assetView th { background:#102c43; color:#d4e7f5; border-bottom-color:#24455d; }
+    #assetView td { border-bottom-color:#18364d; }
+    #assetView tr:hover td { background:#0d2940; }
+    #assetView .summary-table td:first-child { color:#dcecff; font-weight:700; }
+    #assetView .summary-table td:nth-child(even) { color:#45cbd5; }
+    .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; z-index:30; background:rgba(15,23,42,.46); }
+    .modal.open { display:flex; }
+    .dialog { width:min(1040px,96vw); max-height:88vh; display:flex; flex-direction:column; background:#fff; border-radius:8px; box-shadow:0 24px 70px rgba(0,0,0,.22); overflow:hidden; }
+    .dialog.small { width:min(720px,94vw); }
+    .dialog-head { padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .dialog-head h2 { margin:0; font-size:17px; }
+    .dialog-head p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .dialog-body { overflow:auto; padding:14px 16px; }
+    .batch-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; padding:10px; background:#f7f9fb; border:1px solid var(--line); border-radius:7px; }
+    .batch-bar input[type="text"] { min-width:180px; }
+    .batch-bar .push { margin-left:auto; color:var(--muted); font-size:12px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+    .form-field label { display:block; margin-bottom:5px; color:var(--muted); font-size:12px; }
+    .form-field input,.form-field select { width:100%; }
+    .detail-layout { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .section-title { margin:2px 0 9px; font-size:14px; }
+    .path-event { position:relative; padding:0 0 13px 18px; border-left:2px solid #dce2ea; margin-left:5px; }
+    .path-event::before { content:""; position:absolute; left:-6px; top:2px; width:10px; height:10px; border-radius:50%; background:var(--red); }
+    .path-event strong { display:block; }
+    .path-event span { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+    .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:#e4e9ef; border:1px solid #e4e9ef; }
+    .field { min-height:58px; padding:8px; background:#fff; overflow:hidden; }
+    .field span { display:block; color:var(--muted); font-size:11px; }
+    .field strong { display:block; margin-top:4px; font-size:12px; word-break:break-all; white-space:normal; }
+    .empty { padding:30px; text-align:center; color:var(--muted); }
+    .toast { position:fixed; right:20px; top:78px; z-index:60; display:none; max-width:360px; padding:11px 14px; border-radius:6px; color:#fff; background:#263244; box-shadow:var(--shadow); }
+    .toast.show { display:block; }
+    .app-shell { display:none; }
+    .app-shell.ready { display:block; }
+    .login-screen { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:28px; overflow:auto; color:#eaf4ff; background-color:#0d1728; background-image:linear-gradient(rgba(57,112,168,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(57,112,168,.13) 1px,transparent 1px); background-size:34px 34px; }
+    .login-screen.hidden { display:none; }
+    .login-shell { width:min(1020px,96vw); min-height:610px; display:grid; grid-template-columns:1fr 460px; overflow:hidden; border:1px solid rgba(109,171,224,.28); border-radius:10px; background:#111e31; box-shadow:0 30px 80px rgba(0,0,0,.38); }
+    .login-brand { position:relative; padding:58px 54px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; background:#14243a; }
+    .login-brand::before { content:""; position:absolute; top:0; left:0; width:5px; height:100%; background:#18b9c7; }
+    .login-brand-head { position:relative; z-index:1; }
+    .login-logo { width:52px; height:52px; display:grid; place-items:center; border:1px solid rgba(82,214,230,.55); border-radius:7px; background:#176bce; color:#fff; font-size:18px; font-weight:800; box-shadow:0 0 24px rgba(23,107,206,.32); }
+    .login-brand h1 { margin:24px 0 10px; max-width:450px; color:#fff; font-size:30px; line-height:1.35; font-weight:800; }
+    .login-brand p { margin:0; color:#9fb1c6; font-size:15px; }
+    .system-lines { display:grid; gap:14px; position:relative; z-index:1; }
+    .system-line { display:flex; align-items:center; gap:10px; color:#91a8c0; font-size:13px; }
+    .system-line i { width:8px; height:8px; border-radius:2px; background:#18b9c7; box-shadow:0 0 10px rgba(24,185,199,.55); }
+    .login-panel { padding:48px 42px; background:#fff; color:var(--ink); }
+    .login-panel h2 { margin:0; font-size:24px; font-weight:800; }
+    .login-panel > p { margin:7px 0 26px; color:var(--muted); font-size:14px; }
+    .role-segments { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-bottom:24px; border:1px solid #cad6e2; border-radius:6px; overflow:hidden; }
+    .role-choice { min-height:52px; padding:5px 8px; border:0; border-right:1px solid #cad6e2; background:#f7f9fc; color:#52657a; font-size:14px; font-weight:700; }
+    .role-choice:last-child { border-right:0; }
+    .role-choice.active { background:#176bce; color:#fff; box-shadow:inset 0 -3px #18b9c7; }
+    .login-field { margin-bottom:18px; }
+    .login-field label { display:block; margin-bottom:7px; color:#344a63; font-size:14px; font-weight:800; }
+    .login-field input { width:100%; height:44px; padding:0 13px; border-color:#bdcbd9; font-size:15px; }
+    .login-submit { width:100%; height:44px; margin-top:4px; border:0; border-radius:6px; background:#176bce; color:#fff; font-size:16px; font-weight:800; }
+    .login-submit:hover { background:#125bab; }
+    .login-error { min-height:23px; margin-top:13px; color:#c43d37; font-size:13px; font-weight:600; }
+    .demo-account { margin-top:18px; padding:10px 12px; border:1px solid #dce5ee; border-radius:6px; background:#f6f9fc; color:#66788d; font-size:13px; }
+    .logout-btn { height:32px; padding:0 10px; border:1px solid rgba(255,255,255,.25); border-radius:5px; background:transparent; color:#dce8f4; font-size:13px; }
+    .reminder-btn { position:relative; display:none; height:34px; padding:0 11px; border:1px solid rgba(77,205,218,.38); border-radius:5px; background:rgba(23,107,206,.16); color:#dceeff; font-weight:700; }
+    .reminder-btn.show { display:block; }
+    .reminder-badge { min-width:20px; height:20px; margin-left:6px; padding:0 5px; display:inline-grid; place-items:center; border-radius:10px; background:#ef6b64; color:#fff; font-size:11px; }
+    .admin-panel { margin-bottom:14px; overflow:hidden; }
+    .admin-panel[hidden] { display:none; }
+    .intake-toolbar { padding:11px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; border-bottom:1px solid var(--line); background:#f7faff; }
+    .intake-toolbar select { min-width:180px; }
+    .intake-toolbar .push { margin-left:auto; color:var(--muted); font-size:13px; }
+    .intake-table-wrap { max-height:310px; overflow:auto; }
+    .status-chip { display:inline-block; padding:2px 7px; border-radius:3px; background:#eef3f8; color:#53677d; font-size:12px; font-weight:700; }
+    .status-chip.pending { background:#fff4d8; color:#8b6414; }
+    .status-chip.done { background:#e8f7f2; color:#187758; }
+    .focus-actions { display:flex; gap:8px; }
+    .btn.success { border-color:#138b68; background:#138b68; color:#fff; }
+    .form-section { display:none; margin-top:12px; padding:12px; border:1px solid #dce5ee; border-radius:6px; background:#f7faff; }
+    .form-section.show { display:block; }
+    .form-section h3 { margin:0 0 10px; font-size:14px; }
+    .form-grid.three { grid-template-columns:repeat(3,1fr); }
+    .detail-head-actions { display:flex; align-items:center; gap:8px; }
+    .field.editing { padding:7px; }
+    .field input { width:100%; height:34px; margin-top:5px; font-size:12px; }
+    .audit-list { max-height:260px; overflow:auto; }
+    .audit-item { padding:9px 10px; border-bottom:1px solid #e5ebf1; font-size:12px; }
+    .audit-item strong { display:block; color:#344a63; }
+    .audit-item span { display:block; margin-top:3px; color:var(--muted); line-height:1.5; }
+    .reminder-dialog { width:min(560px,94vw); }
+    .reminder-list { display:flex; flex-direction:column; gap:9px; }
+    .reminder-item { padding:12px 14px; display:grid; grid-template-columns:1fr auto; gap:4px 12px; border:1px solid #dce6ef; border-left:4px solid #21a5b6; border-radius:6px; background:#f8fbfd; }
+    .reminder-item.urgent { border-left-color:#e2675e; background:#fff7f6; }
+    .reminder-item strong { color:#21354c; }
+    .reminder-item span { color:var(--muted); font-size:12px; }
+    .countdown { grid-row:1/3; grid-column:2; align-self:center; color:#176bce; font-size:17px; font-weight:800; white-space:nowrap; }
+    .reminder-item.urgent .countdown { color:#d14f47; }
+    @media (max-width:1000px) {
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .workspace,.upload-layout { grid-template-columns:1fr; }
+      .case-side { min-height:0; }
+      .case-list { max-height:260px; }
+      .detail-layout { grid-template-columns:1fr; }
+      .asset-kpis { grid-template-columns:repeat(2,1fr); }
+      .phase-panel,.amount-panel,.progress-panel,.mix-panel,.institution-panel,.guarantee-panel { grid-column:span 12; }
+      .login-shell { grid-template-columns:1fr; width:min(520px,96vw); }
+      .login-brand { display:none; }
+    }
+    @media (max-width:650px) {
+      #assetView { padding:15px 12px 24px; }
+      .asset-heading { flex-direction:column; }
+      .dashboard-status { width:100%; }
+      .asset-kpis { grid-template-columns:1fr; }
+      .asset-kpi { min-height:104px; }
+      .phase-pipeline { justify-content:flex-start; }
+      #assetView .dashboard-donut-layout { flex-direction:column; }
+      .dual-donuts { grid-template-columns:1fr; }
+      .rank-row { grid-template-columns:24px minmax(100px,1fr) 100px; }
+      .rank-track { grid-column:2/4; grid-row:2; }
+      .form-grid,.form-grid.three { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-shell">
+      <div class="login-brand">
+        <div class="login-brand-head">
+          <div class="login-logo">YC</div>
+          <h1>羊城支行不良贷款清收管理平台</h1>
+          <p>司法进程、操作路径与资产保全数据统一管理</p>
+        </div>
+        <div class="system-lines">
+          <div class="system-line"><i></i><span>案件数据集中管理</span></div>
+          <div class="system-line"><i></i><span>清收路径完整留痕</span></div>
+          <div class="system-line"><i></i><span>司法进程实时汇总</span></div>
+        </div>
+      </div>
+      <div class="login-panel">
+        <h2>身份登录</h2>
+        <p>请选择所属角色并输入工号和密码</p>
+        <div class="role-segments">
+          <button class="role-choice active" data-role="branch">支行</button>
+          <button class="role-choice" data-role="yc">羊城支行</button>
+          <button class="role-choice" data-role="asset">资产保全</button>
+        </div>
+        <div class="login-field"><label for="loginEmployee">工号</label><input id="loginEmployee" autocomplete="username" value="BR001" placeholder="请输入工号"></div>
+        <div class="login-field"><label for="loginPassword">密码</label><input id="loginPassword" type="password" autocomplete="current-password" value="123456" placeholder="请输入密码"></div>
+        <button class="login-submit" id="loginBtn">登录系统</button>
+        <div class="login-error" id="loginError"></div>
+        <div class="demo-account" id="demoAccount">演示账号：BR001　密码：123456</div>
+      </div>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">YC</div><div><strong>羊城支行不良贷款清收管理</strong><span>司法进程、处置路径与资产保全汇总</span></div></div>
+    <div class="operator"><button class="reminder-btn" id="reminderBtn">还款提醒<span class="reminder-badge" id="reminderBadge">0</span></button><i id="operatorAvatar">管</i><span id="operatorName">当前操作人</span><button class="logout-btn" id="logoutBtn">退出登录</button></div>
+  </header>
+  <nav class="role-bar">
+    <button class="role-tab" data-view="branchView">支行数据导入</button>
+    <button class="role-tab active" data-view="ycView">羊城支行处置</button>
+    <button class="role-tab" data-view="assetView">资产保全</button>
+  </nav>
+
+  <main id="branchView">
+    <div class="upload-layout">
+      <section class="panel upload-box">
+        <div class="panel-title"><strong>导入不良贷款管理台账</strong><span>读取工作簿第二个 Sheet，第4行为字段名</span></div>
+        <div class="drop">
+          <strong>选择 Excel 台账</strong>
+          <p>表格列需与上传模板 Sheet2 保持一致。上传后由羊城支行管理员接收并分配贷后管理人。</p>
+          <input type="file" id="excelFile" accept=".xlsx">
+        </div>
+        <div class="upload-action"><button class="btn primary" id="uploadBtn">上传并发起移交</button><a class="btn template-link" href="/api/import-template">下载上传模板</a></div>
+        <div class="upload-message" id="uploadMessage">尚未选择文件。</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div class="panel-title"><strong>导入规则</strong><span>数据库字段与 Sheet2 A–AQ 一一对应</span></div></div>
+        <div style="padding:16px;line-height:2;color:#536073">
+          <p>借据号作为唯一标识；相同借据号再次导入时更新台账字段。</p>
+          <p>未发生系统操作的案件可随司法进程重新定位初始节点；已有路径记录的案件不会被导入覆盖当前节点。</p>
+          <p>每次人工推进都会记录来源节点、目标节点、分支选择、操作人、备注和时间，路径记录只追加、不覆盖。</p>
+          <p id="latestBatch">正在读取最近导入批次……</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main id="ycView" class="active">
+    <section class="panel admin-panel" id="ycAdminPanel" hidden>
+      <div class="panel-head"><div class="panel-title"><strong>移交接收与贷后分配</strong><span>管理员接收支行上传名单，并按账户分配贷后管理人</span></div><button class="btn" id="refreshIntake">刷新名单</button></div>
+      <div class="intake-toolbar">
+        <button class="btn" id="selectAllIntake">全选当前列表</button>
+        <button class="btn primary" id="receiveSelected">接收所选</button>
+        <select id="managerSelect"><option value="">选择贷后管理人</option></select>
+        <button class="btn success" id="assignSelected">接收并分配所选</button>
+        <span class="push" id="intakeSelectedCount">已选 0 条</span>
+      </div>
+      <div class="intake-table-wrap">
+        <table><thead><tr><th>选择</th><th>借款人</th><th>借据号</th><th>经办机构</th><th>司法进程</th><th>移交状态</th><th>贷后管理人</th></tr></thead><tbody id="intakeRows"></tbody></table>
+      </div>
+    </section>
+    <section class="stats">
+      <div class="stat"><span>案件总数</span><strong id="totalCases">-</strong></div>
+      <div class="stat"><span>逾期余额</span><strong id="totalBalance">-</strong></div>
+      <div class="stat"><span>欠息</span><strong id="totalInterest">-</strong></div>
+      <div class="stat"><span>当前涉及节点</span><strong id="activeNodes">-</strong></div>
+    </section>
+    <div class="workspace">
+      <aside class="panel case-side">
+        <div class="panel-head"><div class="panel-title"><strong>案件台账</strong><span id="caseTotal">正在加载</span></div></div>
+        <div class="case-search">
+          <input id="caseKeyword" placeholder="借据号 / 客户 / 经办机构">
+          <select id="progressFilter"><option value="">全部司法进程</option></select>
+          <button class="btn primary" id="searchCases">查询</button>
+        </div>
+        <div class="case-list" id="caseList"></div>
+      </aside>
+      <section class="panel flow-panel">
+        <div class="panel-head">
+          <div class="panel-title"><strong>清收司法流程</strong><span>拖动画布，点击节点查看或批量处理案件</span></div>
+          <div class="flow-toolbar">
+            <button class="icon-btn" id="zoomOut" title="缩小">−</button>
+            <button class="btn" id="zoomReset">100%</button>
+            <button class="icon-btn" id="zoomIn" title="放大">＋</button>
+            <button class="btn" id="clearCase">显示全部</button>
+          </div>
+        </div>
+        <div class="focus-note"><span id="focusText">未选择客户，显示全部流程节点。</span><div class="focus-actions"><button class="btn success" id="confirmHandover" style="display:none">确认档案交接</button><button class="btn" id="openCaseDetail" disabled>查看客户完整台账</button></div></div>
+        <div class="flow-wrap" id="flowWrap"><div class="flow" id="flow"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="assetView">
+    <section class="asset-heading">
+      <div><span class="asset-eyebrow">ASSET PRESERVATION CENTER</span><h1>不良资产保全数据驾驶舱</h1><p>司法进程、资产余额与处置结构实时分析</p></div>
+      <div class="dashboard-status"><i></i><span>数据服务正常</span><strong id="dashboardTime">-</strong></div>
+    </section>
+    <section class="asset-kpis">
+      <div class="asset-kpi" style="--accent:#27c5d4"><span>管理案件</span><strong id="assetCases">-</strong><small>数据库在管总量</small><i></i></div>
+      <div class="asset-kpi" style="--accent:#368df0"><span>余额合计</span><strong id="assetBalance">-</strong><small>本月末余额</small><i></i></div>
+      <div class="asset-kpi" style="--accent:#f1b84b"><span>欠息合计</span><strong id="assetInterest">-</strong><small>应收未收利息</small><i></i></div>
+      <div class="asset-kpi" style="--accent:#8c7cf0"><span>司法进程类型</span><strong id="progressKinds">-</strong><small>当前状态分类</small><i></i></div>
+    </section>
+    <section class="dashboard-grid">
+      <div class="dashboard-panel phase-panel">
+        <div class="dashboard-panel-head"><div><strong>司法阶段处置管线</strong><span>按当前节点归集案件数量与余额</span></div><em>案件分布</em></div>
+        <div class="phase-pipeline" id="phasePipeline"></div>
+      </div>
+      <div class="dashboard-panel amount-panel">
+        <div class="dashboard-panel-head"><div><strong>资产金额构成</strong><span>贷款余额与欠息占比</span></div><em>金额</em></div>
+        <div class="donut-layout dashboard-donut-layout"><div class="donut dashboard-donut" id="amountDonut"><div class="donut-center" id="amountDonutCenter"></div></div><div class="chart-legend" id="amountLegend"></div></div>
+      </div>
+      <div class="dashboard-panel progress-panel">
+        <div class="dashboard-panel-head"><div><strong>司法进程余额排行</strong><span>余额规模最高的十类司法进程</span></div><em>TOP 10</em></div>
+        <div class="rank-chart" id="progressRankChart"></div>
+      </div>
+      <div class="dashboard-panel mix-panel">
+        <div class="dashboard-panel-head"><div><strong>案件结构分析</strong><span>案件类型与代理方式</span></div><em>结构</em></div>
+        <div class="dual-donuts">
+          <div><div class="mini-chart-title">诉讼 / 仲裁</div><div class="donut mini-donut" id="legalDonut"><div class="donut-center" id="legalDonutCenter"></div></div><div class="chart-legend compact" id="legalLegend"></div></div>
+          <div><div class="mini-chart-title">代理方式</div><div class="donut mini-donut" id="representationDonut"><div class="donut-center" id="representationDonutCenter"></div></div><div class="chart-legend compact" id="representationLegend"></div></div>
+        </div>
+      </div>
+      <div class="dashboard-panel institution-panel">
+        <div class="dashboard-panel-head"><div><strong>经办机构余额排名</strong><span>本月末余额排名前八机构</span></div><em>机构</em></div>
+        <div class="institution-list" id="institutionChart"></div>
+      </div>
+      <div class="dashboard-panel guarantee-panel">
+        <div class="dashboard-panel-head"><div><strong>担保方式分布</strong><span>按案件主要担保方式统计</span></div><em>担保</em></div>
+        <div class="donut-layout dashboard-donut-layout"><div class="donut dashboard-donut" id="guaranteeDonut"><div class="donut-center" id="guaranteeDonutCenter"></div></div><div class="chart-legend" id="guaranteeLegend"></div></div>
+      </div>
+    </section>
+    <section class="dashboard-panel summary-panel">
+      <div class="dashboard-panel-head"><div><strong>不良资产司法进度汇总</strong><span>按 Sheet1 口径从数据库实时汇总</span></div><em>明细数据</em></div>
+      <div class="table-wrap">
+        <table class="summary-table">
+          <thead><tr><th rowspan="2">司法进程</th><th colspan="2">总体情况</th><th colspan="2">诉讼案件</th><th colspan="2">仲裁案件</th><th colspan="2">委外律所</th><th colspan="2">自行诉讼</th></tr>
+          <tr><th>笔数</th><th>金额</th><th>笔数</th><th>金额</th><th>笔数</th><th>金额</th><th>笔数</th><th>金额</th><th>笔数</th><th>金额</th></tr></thead>
+          <tbody id="summaryRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="nodeModal">
+    <section class="dialog">
+      <div class="dialog-head"><div><h2 id="nodeTitle">节点处理</h2><p id="nodeDesc"></p></div><button class="icon-btn modal-close">×</button></div>
+      <div class="dialog-body">
+        <div class="batch-bar" id="batchBar">
+          <input type="text" id="nodeFilter" placeholder="筛选客户或借据号">
+          <button class="btn" id="selectAllNode">全选可处理</button>
+          <select id="batchNext"></select>
+          <input type="text" id="batchOperator" value="系统管理员" placeholder="操作人">
+          <button class="btn primary" id="batchApply">批量推进</button>
+          <span class="push" id="selectedCount">已选 0 条</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>选择</th><th>借款人</th><th>借据号</th><th>司法进程</th><th>余额</th><th>当前节点</th></tr></thead><tbody id="nodeCaseRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="transitionModal">
+    <section class="dialog small">
+      <div class="dialog-head"><div><h2>推进案件节点</h2><p id="transitionCaseName"></p></div><button class="icon-btn modal-close">×</button></div>
+      <div class="dialog-body">
+        <div class="form-grid">
+          <div class="form-field"><label>下一节点</label><select id="transitionNext"></select></div>
+          <div class="form-field"><label>操作人</label><input id="transitionOperator" value="系统管理员" readonly></div>
+        </div>
+        <div class="form-section" id="caseNoSection">
+          <h3>填写案件案号</h3>
+          <div class="form-field"><label>案号</label><input id="transitionCaseNo" placeholder="请输入法院或仲裁机构案号"></div>
+        </div>
+        <div class="form-section" id="paymentPlanSection">
+          <h3 id="paymentPlanTitle">协议还款计划</h3>
+          <div class="form-grid three">
+            <div class="form-field"><label>首次还款日期</label><input id="planFirstDue" type="date"></div>
+            <div class="form-field"><label>每隔</label><input id="planInterval" type="number" min="1" value="1"></div>
+            <div class="form-field"><label>周期单位</label><select id="planUnit"><option value="day">天</option><option value="month" selected>月</option><option value="quarter">季</option></select></div>
+          </div>
+          <div class="form-field"><label>每期偿还金额（元）</label><input id="planAmount" type="number" min="0" step="0.01" placeholder="请输入每期还款金额"></div>
+        </div>
+        <div class="form-field"><label>处理备注</label><textarea id="transitionNote" placeholder="填写本次处理情况、材料或判断依据"></textarea></div>
+        <div style="margin-top:12px;text-align:right"><button class="btn primary" id="confirmTransition">确认推进并记录路径</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="caseModal">
+    <section class="dialog">
+      <div class="dialog-head"><div><h2 id="caseDetailTitle">客户完整台账</h2><p id="caseDetailDesc"></p></div><div class="detail-head-actions"><button class="btn" id="editCaseFields" style="display:none">编辑信息</button><button class="btn primary" id="saveCaseFields" style="display:none">保存修改</button><button class="icon-btn modal-close">×</button></div></div>
+      <div class="dialog-body detail-layout">
+        <section>
+          <h3 class="section-title">实际操作路径</h3><div id="caseTimeline"></div>
+          <h3 class="section-title">协议还款计划</h3><div id="casePlans"></div>
+          <h3 class="section-title">资料修改与分配日志</h3><div class="audit-list" id="caseAudit"></div>
+        </section>
+        <section><h3 class="section-title">Sheet2 字段明细</h3><div class="field-grid" id="caseFields"></div></section>
+      </div>
+    </section>
+  </div>
+  <div class="modal" id="reminderModal">
+    <section class="dialog reminder-dialog">
+      <div class="dialog-head"><div><h2>协议还款提醒</h2><p>按当前登录人名下案件的下一还款日排序</p></div><button class="icon-btn modal-close">×</button></div>
+      <div class="dialog-body"><div class="reminder-list" id="reminderList"></div></div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const state = { nodes:[], edges:[], nodeCounts:{}, cases:[], selectedCase:null, selectedDetail:null, zoom:1, selectedNode:null, nodeCases:[], batchIds:new Set(), user:null, loginRole:"branch", totals:{}, intake:[], managers:[], intakeIds:new Set(), reminders:[], editingCase:false };
+    const byId = id => document.getElementById(id);
+    const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const money = value => Number(value || 0).toLocaleString("zh-CN",{style:"currency",currency:"CNY",maximumFractionDigits:0});
+    const api = async (url, options={}) => {
+      const response = await fetch(url, options);
+      const body = await response.json().catch(() => ({}));
+      if(response.status===401 && !url.startsWith("/api/auth/login")) showLogin();
+      if (!response.ok) throw new Error(body.error || `请求失败 ${response.status}`);
+      return body;
+    };
+    function toast(message) {
+      const item=byId("toast"); item.textContent=message; item.classList.add("show");
+      clearTimeout(toast.timer); toast.timer=setTimeout(()=>item.classList.remove("show"),2600);
+    }
+    const roleConfig={
+      branch:{view:"branchView",employee:"BR001",label:"支行"},
+      yc:{view:"ycView",employee:"YC001",label:"羊城支行"},
+      asset:{view:"assetView",employee:"AB001",label:"资产保全"}
+    };
+    function showLogin() {
+      state.user=null;
+      byId("appShell").classList.remove("ready");
+      byId("loginScreen").classList.remove("hidden");
+    }
+    function setLoginRole(roleKey) {
+      state.loginRole=roleKey;
+      document.querySelectorAll(".role-choice").forEach(button=>button.classList.toggle("active",button.dataset.role===roleKey));
+      byId("loginEmployee").value=roleConfig[roleKey].employee;
+      byId("demoAccount").textContent=`演示账号：${roleConfig[roleKey].employee}　密码：123456`;
+      byId("loginError").textContent="";
+    }
+    async function initializeRole(user) {
+      state.user=user;
+      byId("loginScreen").classList.add("hidden");
+      byId("appShell").classList.add("ready");
+      byId("operatorName").textContent=`${user.role_name} · ${user.display_name}（${user.employee_no}）`;
+      byId("operatorAvatar").textContent=user.display_name.slice(0,1);
+      byId("transitionOperator").value=user.display_name;
+      byId("batchOperator").value=user.display_name;
+      byId("ycAdminPanel").hidden=!(user.role_key==="yc"&&user.is_admin);
+      byId("reminderBtn").classList.toggle("show",user.role_key==="yc");
+      document.querySelectorAll(".role-tab").forEach(tab=>tab.style.display=tab.dataset.view===roleConfig[user.role_key].view?"block":"none");
+      activateView(roleConfig[user.role_key].view);
+      if(user.role_key==="branch") await loadBootstrap();
+      if(user.role_key==="yc") {
+        const tasks=[loadBootstrap(),loadCases(),loadReminders()];
+        if(user.is_admin) tasks.push(loadIntake(),loadManagers());
+        await Promise.all(tasks);
+      }
+      if(user.role_key==="asset") await Promise.all([loadBootstrap(),loadSummary()]);
+    }
+    async function login() {
+      byId("loginBtn").disabled=true;
+      byId("loginError").textContent="";
+      try {
+        const result=await api("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role_key:state.loginRole,employee_no:byId("loginEmployee").value,password:byId("loginPassword").value})});
+        await initializeRole(result.user);
+      } catch(error) {
+        byId("loginError").textContent=error.message;
+      } finally {
+        byId("loginBtn").disabled=false;
+      }
+    }
+    async function logout() {
+      await api("/api/auth/logout",{method:"POST"});
+      showLogin();
+      setLoginRole("branch");
+    }
+    async function restoreSession() {
+      const result=await api("/api/auth/me");
+      if(result.authenticated) await initializeRole(result.user);
+      else showLogin();
+    }
+    function nodeName(key) { return state.nodes.find(node=>node.node_key===key)?.node_name || key; }
+    function outgoing(key) { return state.edges.filter(edge=>edge.from_node_key===key); }
+
+    async function loadBootstrap() {
+      const data=await api("/api/bootstrap");
+      state.nodes=data.nodes; state.edges=data.edges; state.nodeCounts=data.node_counts; state.totals=data.totals;
+      byId("totalCases").textContent=data.totals.case_count;
+      byId("totalBalance").textContent=money(data.totals.balance);
+      byId("totalInterest").textContent=money(data.totals.interest);
+      byId("activeNodes").textContent=data.totals.active_nodes;
+      byId("assetCases").textContent=data.totals.case_count;
+      byId("assetBalance").textContent=money(data.totals.balance);
+      byId("assetInterest").textContent=money(data.totals.interest);
+      byId("latestBatch").textContent=data.latest_batch ? `最近导入：${data.latest_batch.file_name}，${data.latest_batch.imported_count}条，${data.latest_batch.created_at}` : "暂无导入批次";
+      renderFlow();
+    }
+
+    async function loadManagers() {
+      const data=await api("/api/yc/managers");
+      state.managers=data.items;
+      byId("managerSelect").innerHTML=`<option value="">选择贷后管理人</option>`+data.items.map(item=>`<option value="${item.id}">${item.display_name}（${item.employee_no}，已分配${item.assigned_count}件）</option>`).join("");
+    }
+
+    async function loadIntake() {
+      const data=await api("/api/yc/intake");
+      state.intake=data.items;
+      state.intakeIds=new Set([...state.intakeIds].filter(id=>state.intake.some(item=>item.id===id)));
+      renderIntake();
+    }
+
+    function renderIntake() {
+      byId("intakeRows").innerHTML=state.intake.map(item=>`<tr>
+        <td><input type="checkbox" class="intake-check" data-id="${item.id}" ${state.intakeIds.has(item.id)?"checked":""}></td>
+        <td>${item.borrower_name}</td><td>${item.loan_no}</td><td>${item.institution||"-"}</td><td>${item.judicial_progress||"-"}</td>
+        <td><span class="status-chip ${item.transfer_status==="received"?"done":"pending"}">${item.transfer_status==="received"?"已接收":"待接收"}</span></td>
+        <td>${item.assigned_manager_name||"<span class='status-chip pending'>待分配</span>"}</td>
+      </tr>`).join("")||`<tr><td colspan="7" class="empty">暂无移交名单</td></tr>`;
+      document.querySelectorAll(".intake-check").forEach(check=>check.onchange=()=>{
+        const id=Number(check.dataset.id); check.checked?state.intakeIds.add(id):state.intakeIds.delete(id); updateIntakeCount();
+      });
+      updateIntakeCount();
+    }
+
+    function updateIntakeCount(){byId("intakeSelectedCount").textContent=`已选 ${state.intakeIds.size} 条`;}
+
+    async function receiveSelected() {
+      if(!state.intakeIds.size) return toast("请先选择移交案件");
+      const result=await api("/api/yc/receive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case_ids:[...state.intakeIds]})});
+      toast(`成功接收 ${result.completed} 条${result.errors.length?`，${result.errors.length}条未处理`:""}`);
+      await Promise.all([loadIntake(),loadBootstrap(),loadCases()]);
+    }
+
+    async function assignSelected() {
+      const managerId=Number(byId("managerSelect").value);
+      if(!state.intakeIds.size) return toast("请先选择案件");
+      if(!managerId) return toast("请选择贷后管理人");
+      const result=await api("/api/yc/assign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case_ids:[...state.intakeIds],manager_id:managerId})});
+      const autoText=result.auto_received?`，其中自动接收 ${result.auto_received} 条`:"";
+      const errorText=result.errors.length?`；${result.errors.length}条未处理：${result.errors[0].error}`:"";
+      toast(`成功分配 ${result.completed} 条${autoText}${errorText}`);
+      state.intakeIds.clear();
+      await Promise.all([loadIntake(),loadManagers(),loadCases()]);
+    }
+
+    async function loadReminders() {
+      const data=await api("/api/reminders");
+      state.reminders=data.items;
+      byId("reminderBadge").textContent=data.items.length;
+      byId("reminderList").innerHTML=data.items.map(item=>`<div class="reminder-item ${item.days_left<=3?"urgent":""}">
+        <strong>${item.borrower_name} · ${item.agreement_type==="mediation"?"调解协议":"和解协议"}</strong>
+        <span>${item.next_due_date}　每期 ${money(item.installment_amount)}</span>
+        <b class="countdown">${item.days_left===0?"今天到期":`还有 ${item.days_left} 天`}</b>
+      </div>`).join("")||`<div class="empty">当前没有生效中的协议还款提醒</div>`;
+    }
+
+    async function loadCases() {
+      const query=new URLSearchParams({keyword:byId("caseKeyword").value,progress:byId("progressFilter").value,page_size:"100"});
+      const data=await api(`/api/cases?${query}`);
+      state.cases=data.items;
+      byId("caseTotal").textContent=`共 ${data.total} 条`;
+      if (byId("progressFilter").options.length===1) {
+        data.progress_options.forEach(value=>byId("progressFilter").add(new Option(value,value)));
+      }
+      renderCaseList();
+    }
+
+    function renderCaseList() {
+      byId("caseList").innerHTML=state.cases.map(item=>`
+        <button class="case-item ${state.selectedCase?.id===item.id?"active":""}" data-id="${item.id}">
+          <div class="case-item-head"><strong>${item.borrower_name}</strong><span class="money">${money(item.balance)}</span></div>
+          <div class="case-meta">${item.loan_no}<br>${item.judicial_progress || "司法进程未填写"} · ${item.current_node_key==="archive_handover"&&item.handover_status!=="confirmed"?"待确认档案交接":nodeName(item.current_node_key)}${item.assigned_manager_name?`<br>贷后：${item.assigned_manager_name}`:""}</div>
+        </button>`).join("") || `<div class="empty">暂无匹配案件</div>`;
+      document.querySelectorAll(".case-item").forEach(button=>button.onclick=()=>selectCase(Number(button.dataset.id)));
+    }
+
+    async function selectCase(caseId) {
+      state.selectedDetail=await api(`/api/cases/${caseId}`);
+      state.selectedCase=state.selectedDetail.case;
+      renderCaseList(); renderFlow();
+      const pendingHandover=state.selectedCase.current_node_key==="archive_handover"&&state.selectedCase.handover_status!=="confirmed"&&Boolean(state.selectedCase.assigned_user_id);
+      byId("focusText").innerHTML=`客户：<strong>${state.selectedCase.borrower_name}</strong>　当前节点：<strong>${pendingHandover?"档案交接（待本人确认）":nodeName(state.selectedCase.current_node_key)}</strong>　仅展示实际操作过、当前及下一步节点`;
+      byId("openCaseDetail").disabled=false;
+      byId("confirmHandover").style.display=pendingHandover?"inline-block":"none";
+    }
+
+    function visibleNodes() {
+      if (!state.selectedDetail) return new Set(state.nodes.map(node=>node.node_key));
+      const result=new Set([state.selectedDetail.case.initial_node_key,state.selectedDetail.case.current_node_key]);
+      state.selectedDetail.events.forEach(event=>{ result.add(event.from_node_key); result.add(event.to_node_key); });
+      state.selectedDetail.next_nodes.forEach(node=>result.add(node.to_node_key));
+      return result;
+    }
+
+    function renderFlow() {
+      const flow=byId("flow"), visible=visibleNodes();
+      flow.style.transform="none";
+      flow.style.zoom=state.zoom;
+      flow.parentElement.firstElementChild;
+      flow.innerHTML=`<svg viewBox="0 0 3700 1100"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3z" fill="#8795a8"/></marker><marker id="arrowActive" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3z" fill="#176bce"/></marker></defs></svg>`;
+      [
+        {name:"接收与司法分类",className:"",x:35,y:350,w:690,h:300},
+        {name:"未诉 / 已诉前置流程",className:"prelitigation",x:750,y:100,w:690,h:710},
+        {name:"立案与裁判调解",className:"litigation",x:1450,y:100,w:760,h:820},
+        {name:"执行、和解与结案",className:"execution",x:2220,y:100,w:1400,h:940}
+      ].forEach(lane=>{
+        const item=document.createElement("div"); item.className=`flow-lane ${lane.className}`;
+        item.style.cssText=`left:${lane.x}px;top:${lane.y}px;width:${lane.w}px;height:${lane.h}px`;
+        item.innerHTML=`<span>${lane.name}</span>`; flow.appendChild(item);
+      });
+      const svg=flow.querySelector("svg");
+      const pathPairs=new Set((state.selectedDetail?.events||[]).map(event=>`${event.from_node_key}>${event.to_node_key}`));
+      const edgePairs=new Set(state.edges.map(edge=>`${edge.from_node_key}>${edge.to_node_key}`));
+      const synthetic=(state.selectedDetail?.events||[]).filter(event=>!edgePairs.has(`${event.from_node_key}>${event.to_node_key}`)).map(event=>({from_node_key:event.from_node_key,to_node_key:event.to_node_key,decision_label:event.decision_label||""}));
+      [...state.edges,...synthetic].forEach(edge=>{
+        if (!visible.has(edge.from_node_key)||!visible.has(edge.to_node_key)) return;
+        const from=state.nodes.find(node=>node.node_key===edge.from_node_key), to=state.nodes.find(node=>node.node_key===edge.to_node_key);
+        if (!from||!to) return;
+        const sx=from.canvas_x+172, sy=from.canvas_y+47, ex=to.canvas_x, ey=to.canvas_y+47, mx=(sx+ex)/2;
+        const d=`M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`;
+        const active=pathPairs.has(`${edge.from_node_key}>${edge.to_node_key}`);
+        const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+        path.setAttribute("d",d); path.setAttribute("class",`flow-line ${active?"active":""}`);
+        path.setAttribute("marker-end",active?"url(#arrowActive)":"url(#arrow)"); svg.appendChild(path);
+        if(edge.decision_label){
+          const label=document.createElement("span"); label.className="edge-label"; label.textContent=edge.decision_label;
+          label.style.left=`${mx}px`; label.style.top=`${(sy+ey)/2}px`; flow.appendChild(label);
+        }
+      });
+      const past=new Set();
+      (state.selectedDetail?.events||[]).forEach(event=>past.add(event.from_node_key));
+      state.nodes.forEach(node=>{
+        if(!visible.has(node.node_key)) return;
+        const button=document.createElement("button");
+        const current=state.selectedCase?.current_node_key===node.node_key;
+        const next=state.selectedDetail?.next_nodes.some(item=>item.to_node_key===node.node_key);
+        button.className=`node ${node.node_type} ${current?"current":past.has(node.node_key)?"past":next?"next":""}`;
+        button.style.left=`${node.canvas_x}px`; button.style.top=`${node.canvas_y}px`;
+        const pendingHandover=current&&node.node_key==="archive_handover"&&state.selectedCase?.handover_status!=="confirmed";
+        button.innerHTML=`<div class="node-name">${node.node_name}</div><div class="node-type">${node.node_type==="decision"?"判断节点":"处理节点"}</div><div class="node-foot"><span>${pendingHandover?"待本人确认":current?"当前":past.has(node.node_key)?"已处理":next?"下一步":""}</span><span class="badge">${state.nodeCounts[node.node_key]||0}件</span></div>`;
+        button.onclick=()=>openNode(node.node_key); flow.appendChild(button);
+      });
+    }
+
+    async function openNode(nodeKey) {
+      state.selectedNode=nodeKey; state.batchIds.clear();
+      const node=state.nodes.find(item=>item.node_key===nodeKey);
+      byId("nodeTitle").textContent=node.node_name;
+      byId("nodeDesc").textContent=state.selectedCase ? `当前选择客户：${state.selectedCase.borrower_name}` : "未选择客户，可筛选并勾选当前处于该节点的案件批量处理";
+      const next=state.selectedCase&&state.selectedCase.current_node_key===nodeKey
+        ?state.selectedDetail.next_nodes.map(item=>({to_node_key:item.to_node_key,decision_label:item.decision_label}))
+        :outgoing(nodeKey);
+      byId("batchNext").innerHTML=next.map(edge=>`<option value="${edge.to_node_key}">${edge.decision_label?edge.decision_label+" → ":""}${nodeName(edge.to_node_key)}</option>`).join("");
+      if(state.selectedCase){
+        state.nodeCases=state.selectedCase.current_node_key===nodeKey?[state.selectedCase]:[];
+        byId("batchBar").style.display="none";
+        if(state.nodeCases.length && next.length) openTransition();
+        else { renderNodeCases(); byId("nodeModal").classList.add("open"); }
+        return;
+      }
+      byId("batchBar").style.display="flex";
+      const data=await api(`/api/cases?node=${encodeURIComponent(nodeKey)}&page_size=200`);
+      state.nodeCases=data.items; renderNodeCases(); byId("nodeModal").classList.add("open");
+    }
+
+    function renderNodeCases() {
+      const filter=byId("nodeFilter").value.trim().toLowerCase();
+      const items=state.nodeCases.filter(item=>!filter||`${item.borrower_name}${item.loan_no}${item.institution}`.toLowerCase().includes(filter));
+      byId("nodeCaseRows").innerHTML=items.map(item=>`<tr><td><input type="checkbox" class="node-check" data-id="${item.id}" ${state.batchIds.has(item.id)?"checked":""}></td><td>${item.borrower_name}</td><td>${item.loan_no}</td><td>${item.judicial_progress}</td><td>${money(item.balance)}</td><td>${nodeName(item.current_node_key)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">该节点暂无案件</td></tr>`;
+      document.querySelectorAll(".node-check").forEach(check=>check.onchange=()=>{
+        const id=Number(check.dataset.id); check.checked?state.batchIds.add(id):state.batchIds.delete(id); updateSelectedCount();
+      }); updateSelectedCount();
+    }
+    function updateSelectedCount(){ byId("selectedCount").textContent=`已选 ${state.batchIds.size} 条`; }
+
+    function openTransition() {
+      if(!state.selectedDetail) return;
+      byId("transitionCaseName").textContent=`${state.selectedCase.borrower_name} · 当前 ${nodeName(state.selectedCase.current_node_key)}`;
+      byId("transitionNext").innerHTML=state.selectedDetail.next_nodes.map(item=>`<option value="${item.to_node_key}">${item.decision_label?item.decision_label+" → ":""}${item.node_name}</option>`).join("");
+      const current=state.selectedCase.current_node_key;
+      byId("caseNoSection").classList.toggle("show",current==="materials_submitted");
+      byId("transitionCaseNo").value=state.selectedCase.case_no||"";
+      const agreement=current==="mediation_agreement"||current==="settlement_agreement";
+      byId("paymentPlanSection").classList.toggle("show",agreement);
+      byId("paymentPlanTitle").textContent=current==="mediation_agreement"?"调解协议还款计划":"和解协议还款计划";
+      const firstDue=new Date(Date.now()+7*86400000);
+      byId("planFirstDue").value=`${firstDue.getFullYear()}-${String(firstDue.getMonth()+1).padStart(2,"0")}-${String(firstDue.getDate()).padStart(2,"0")}`;
+      byId("planInterval").value="1"; byId("planUnit").value="month"; byId("planAmount").value="";
+      byId("transitionNote").value="";
+      byId("transitionModal").classList.add("open");
+    }
+
+    async function confirmTransition() {
+      const current=state.selectedCase.current_node_key;
+      const payload={to_node:byId("transitionNext").value,note:byId("transitionNote").value};
+      if(current==="materials_submitted") payload.case_no=byId("transitionCaseNo").value;
+      if(current==="mediation_agreement"||current==="settlement_agreement") payload.payment_plan={
+        first_due_date:byId("planFirstDue").value,
+        interval_value:Number(byId("planInterval").value),
+        interval_unit:byId("planUnit").value,
+        installment_amount:Number(byId("planAmount").value)
+      };
+      await api(`/api/cases/${state.selectedCase.id}/transition`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      closeModals(); toast("节点已推进，操作路径已写入数据库");
+      await Promise.all([loadBootstrap(),loadCases(),loadReminders()]); await selectCase(state.selectedCase.id);
+    }
+
+    async function confirmHandover() {
+      if(!state.selectedCase) return;
+      const result=await api(`/api/cases/${state.selectedCase.id}/confirm-handover`,{method:"POST"});
+      toast(`档案已确认，案件初始化至“${nodeName(result.initial_node_key)}”`);
+      await Promise.all([loadBootstrap(),loadCases()]);
+      await selectCase(state.selectedCase.id);
+    }
+
+    async function batchTransition() {
+      if(!state.batchIds.size) return toast("请先勾选案件");
+      const result=await api("/api/batch-transition",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case_ids:[...state.batchIds],to_node:byId("batchNext").value,operator:byId("batchOperator").value})});
+      toast(`已推进 ${result.completed} 条${result.errors.length?`，${result.errors.length}条未处理`:""}`);
+      state.batchIds.clear(); closeModals(); await Promise.all([loadBootstrap(),loadCases()]);
+    }
+
+    async function showCaseDetail() {
+      if(!state.selectedDetail) return;
+      const detail=await api(`/api/cases/${state.selectedCase.id}`); state.selectedDetail=detail;
+      state.editingCase=false;
+      byId("caseDetailTitle").textContent=`${detail.case.borrower_name} · 完整台账`;
+      byId("caseDetailDesc").textContent=`借据号 ${detail.case.loan_no}　当前节点 ${nodeName(detail.case.current_node_key)}　贷后管理人 ${detail.case.assigned_manager_name||"待分配"}`;
+      byId("caseTimeline").innerHTML=detail.events.length?detail.events.map(event=>`<div class="path-event"><strong>${event.from_name} → ${event.to_name}${event.decision_label?`（${event.decision_label}）`:""}</strong><span>${event.operator_name} · ${event.occurred_at}${event.note?` · ${event.note}`:""}</span></div>`).join(""):`<div class="empty">尚未发生系统操作。当前节点由导入时的司法进程直接确定，未补造历史路径。</div>`;
+      const unitNames={day:"天",month:"月",quarter:"季"};
+      byId("casePlans").innerHTML=detail.plans.filter(plan=>plan.active).map(plan=>`<div class="audit-item"><strong>${plan.agreement_type==="mediation"?"调解协议":"和解协议"} · 每${plan.interval_value}${unitNames[plan.interval_unit]}偿还 ${money(plan.installment_amount)}</strong><span>首次还款日 ${plan.first_due_date}</span></div>`).join("")||`<div class="empty">暂无协议还款计划</div>`;
+      const audit=[
+        ...detail.changes.map(item=>({time:item.occurred_at,title:`${item.operator_name} 修改 ${item.field_name}`,text:`${item.old_value||"空"} → ${item.new_value||"空"}`})),
+        ...detail.assignments.map(item=>({time:item.occurred_at,title:`${item.operator_name} 分配贷后管理人`,text:`${item.from_name||"未分配"} → ${item.to_name||"未分配"}${item.note?` · ${item.note}`:""}`}))
+      ].sort((a,b)=>b.time.localeCompare(a.time));
+      byId("caseAudit").innerHTML=audit.map(item=>`<div class="audit-item"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.text)} · ${item.time}</span></div>`).join("")||`<div class="empty">暂无修改或分配日志</div>`;
+      byId("editCaseFields").style.display=detail.can_edit?"inline-block":"none";
+      byId("saveCaseFields").style.display="none";
+      renderCaseFields();
+      byId("caseModal").classList.add("open");
+    }
+
+    function renderCaseFields() {
+      const fields=state.selectedDetail?.fields||[];
+      byId("caseFields").innerHTML=fields.map(field=>state.editingCase
+        ?`<label class="field editing"><span>${escapeHtml(field.field_code)} · ${escapeHtml(field.field_name)}</span><input class="case-field-input" data-code="${escapeHtml(field.field_code)}" value="${escapeHtml(field.field_value)}"></label>`
+        :`<div class="field"><span>${escapeHtml(field.field_code)} · ${escapeHtml(field.field_name)}</span><strong>${escapeHtml(field.field_value||"-")}</strong></div>`
+      ).join("");
+    }
+
+    function editCaseFields() {
+      state.editingCase=true;
+      byId("editCaseFields").style.display="none";
+      byId("saveCaseFields").style.display="inline-block";
+      renderCaseFields();
+    }
+
+    async function saveCaseFields() {
+      const fields={};
+      document.querySelectorAll(".case-field-input").forEach(input=>fields[input.dataset.code]=input.value);
+      const result=await api(`/api/cases/${state.selectedCase.id}/fields`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields})});
+      toast(`已保存，记录 ${result.changed} 项修改日志`);
+      await Promise.all([loadBootstrap(),loadCases()]);
+      await selectCase(state.selectedCase.id);
+      await showCaseDetail();
+    }
+
+    const chartColors=["#27c5d4","#368df0","#8c7cf0","#34d399","#f1b84b","#ef7f73","#55a9df","#9bbf57"];
+    const compactMoney=value=>{
+      const amount=Number(value||0);
+      if(amount>=100000000) return `${(amount/100000000).toFixed(2)}亿`;
+      if(amount>=10000) return `${(amount/10000).toFixed(1)}万`;
+      return money(amount);
+    };
+    function renderDonut(items,donutId,centerId,legendId,options={}) {
+      const valueKey=options.valueKey||"count";
+      const formatValue=options.formatValue||String;
+      const total=items.reduce((sum,item)=>sum+Number(item[valueKey]||0),0);
+      let cursor=0;
+      const stops=items.map((item,index)=>{
+        const start=cursor; cursor+=total?Number(item[valueKey]||0)/total*100:0;
+        return `${chartColors[index%chartColors.length]} ${start}% ${cursor}%`;
+      });
+      const donut=byId(donutId);
+      if(!donut) return;
+      donut.style.background=stops.length?`conic-gradient(${stops.join(",")})`:"#18364d";
+      byId(centerId).innerHTML=`<strong>${options.centerValue||formatValue(total)}</strong><span>${options.centerLabel||"案件总数"}</span>`;
+      byId(legendId).innerHTML=items.map((item,index)=>`<div class="legend-item"><i style="background:${chartColors[index%chartColors.length]};color:${chartColors[index%chartColors.length]}"></i><span>${item.name}</span><strong>${formatValue(item[valueKey])}</strong></div>`).join("");
+    }
+    function renderAnalytics(data) {
+      byId("dashboardTime").textContent=new Date().toLocaleString("zh-CN",{hour12:false});
+      const phaseOrder=["接收与分类","诉前阶段","诉讼阶段","执行阶段","执行终本","委外催收","已结案"];
+      const phaseMap=new Map(data.phases.map(item=>[item.name,item]));
+      const phases=phaseOrder.map(name=>phaseMap.get(name)||{name,count:0,amount:0});
+      byId("phasePipeline").innerHTML=phases.map((item,index)=>`<div class="phase-step" style="--accent:${chartColors[index%chartColors.length]}"><div class="phase-index"><strong>${item.count}</strong><span>件</span></div><h3>${item.name}</h3><p>${compactMoney(item.amount)}</p></div>`).join("");
+
+      const amountItems=[
+        {name:"贷款余额",amount:Number(state.totals.balance||0)},
+        {name:"欠息",amount:Number(state.totals.interest||0)}
+      ];
+      renderDonut(amountItems,"amountDonut","amountDonutCenter","amountLegend",{valueKey:"amount",formatValue:compactMoney,centerLabel:"本息合计",centerValue:compactMoney(amountItems.reduce((sum,item)=>sum+item.amount,0))});
+      renderDonut(data.legal_types,"legalDonut","legalDonutCenter","legalLegend");
+      renderDonut(data.representation_types,"representationDonut","representationDonutCenter","representationLegend");
+
+      const ranked=[...data.items].sort((a,b)=>b.total_amount-a.total_amount).slice(0,10);
+      const rankMax=Math.max(...ranked.map(item=>item.total_amount),1);
+      byId("progressRankChart").innerHTML=ranked.map((item,index)=>`<div class="rank-row"><span class="rank-no">${String(index+1).padStart(2,"0")}</span><span class="rank-name">${item.progress}</span><div class="rank-track"><i style="width:${Math.max(2,item.total_amount/rankMax*100)}%"></i></div><strong class="rank-value">${compactMoney(item.total_amount)} · ${item.total_count}件</strong></div>`).join("");
+
+      const institutionMax=Math.max(...data.institutions.map(item=>item.amount),1);
+      byId("institutionChart").innerHTML=data.institutions.map(item=>`<div><div class="institution-head"><span>${item.name}</span><strong>${money(item.amount)} · ${item.count}件</strong></div><div class="progress-track"><i style="width:${Math.max(3,item.amount/institutionMax*100)}%"></i></div></div>`).join("");
+      renderDonut(data.guarantee_types||[],"guaranteeDonut","guaranteeDonutCenter","guaranteeLegend");
+    }
+
+    async function loadSummary() {
+      const data=await api("/api/summary");
+      byId("progressKinds").textContent=data.items.length;
+      const fields=["total","lawsuit","arbitration","external","self"];
+      byId("summaryRows").innerHTML=data.items.map(item=>`<tr><td>${item.progress}</td>${fields.map(key=>`<td>${item[`${key}_count`]}</td><td>${money(item[`${key}_amount`])}</td>`).join("")}</tr>`).join("");
+      renderAnalytics(data);
+    }
+
+    async function uploadExcel() {
+      const file=byId("excelFile").files[0]; if(!file) return toast("请先选择 Excel 文件");
+      const form=new FormData(); form.append("file",file); form.append("operator",state.user?.display_name||"支行导入");
+      byId("uploadBtn").disabled=true; byId("uploadMessage").textContent="正在读取 Sheet2 并写入数据库……";
+      try {
+        const result=await api("/api/import",{method:"POST",body:form});
+        byId("uploadMessage").textContent=`导入完成，共处理 ${result.imported} 条。`;
+        toast("Excel 台账已入库"); await loadBootstrap();
+      } catch(error) { byId("uploadMessage").textContent=error.message; toast(error.message); }
+      finally { byId("uploadBtn").disabled=false; }
+    }
+
+    function closeModals(){ document.querySelectorAll(".modal").forEach(modal=>modal.classList.remove("open")); }
+    function setZoom(value){ state.zoom=Math.min(1.35,Math.max(.55,value)); byId("zoomReset").textContent=`${Math.round(state.zoom*100)}%`; renderFlow(); }
+    function enableDrag(){
+      const wrap=byId("flowWrap"); let drag=false,sx=0,sy=0,sl=0,st=0;
+      wrap.onpointerdown=e=>{if(e.target.closest(".node"))return;drag=true;wrap.classList.add("dragging");sx=e.clientX;sy=e.clientY;sl=wrap.scrollLeft;st=wrap.scrollTop;wrap.setPointerCapture(e.pointerId);};
+      wrap.onpointermove=e=>{if(!drag)return;wrap.scrollLeft=sl-(e.clientX-sx);wrap.scrollTop=st-(e.clientY-sy);};
+      wrap.onpointerup=()=>{drag=false;wrap.classList.remove("dragging");};
+    }
+
+    function activateView(viewId) {
+      document.querySelectorAll(".role-tab").forEach(item=>item.classList.toggle("active",item.dataset.view===viewId));
+      document.querySelectorAll("main").forEach(view=>view.classList.toggle("active",view.id===viewId));
+      history.replaceState(null,"",`#${viewId}`);
+    }
+    document.querySelectorAll(".role-tab").forEach(tab=>tab.onclick=()=>activateView(tab.dataset.view));
+    byId("searchCases").onclick=loadCases;
+    byId("caseKeyword").onkeydown=e=>{if(e.key==="Enter")loadCases();};
+    byId("progressFilter").onchange=loadCases;
+    byId("clearCase").onclick=()=>{state.selectedCase=null;state.selectedDetail=null;byId("focusText").textContent="未选择客户，显示全部流程节点。";byId("openCaseDetail").disabled=true;byId("confirmHandover").style.display="none";renderCaseList();renderFlow();};
+    byId("openCaseDetail").onclick=showCaseDetail;
+    byId("confirmHandover").onclick=confirmHandover;
+    byId("zoomOut").onclick=()=>setZoom(state.zoom-.1);
+    byId("zoomIn").onclick=()=>setZoom(state.zoom+.1);
+    byId("zoomReset").onclick=()=>setZoom(1);
+    byId("nodeFilter").oninput=renderNodeCases;
+    byId("selectAllNode").onclick=()=>{state.nodeCases.forEach(item=>state.batchIds.add(item.id));renderNodeCases();};
+    byId("batchApply").onclick=batchTransition;
+    byId("confirmTransition").onclick=confirmTransition;
+    byId("uploadBtn").onclick=uploadExcel;
+    byId("refreshIntake").onclick=loadIntake;
+    byId("selectAllIntake").onclick=()=>{state.intake.forEach(item=>state.intakeIds.add(item.id));renderIntake();};
+    byId("receiveSelected").onclick=receiveSelected;
+    byId("assignSelected").onclick=assignSelected;
+    byId("reminderBtn").onclick=()=>byId("reminderModal").classList.add("open");
+    byId("editCaseFields").onclick=editCaseFields;
+    byId("saveCaseFields").onclick=saveCaseFields;
+    document.querySelectorAll(".modal-close").forEach(button=>button.onclick=closeModals);
+    document.querySelectorAll(".modal").forEach(modal=>modal.onclick=e=>{if(e.target===modal)closeModals();});
+    document.querySelectorAll(".role-choice").forEach(button=>button.onclick=()=>setLoginRole(button.dataset.role));
+    byId("loginBtn").onclick=login;
+    byId("loginPassword").onkeydown=event=>{if(event.key==="Enter")login();};
+    byId("logoutBtn").onclick=logout;
+    enableDrag();
+    restoreSession().catch(error=>{showLogin();byId("loginError").textContent=error.message;});
+  </script>
+</body>
+</html>

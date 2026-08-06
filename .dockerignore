@@ -1,0 +1,12 @@
+.git
+.agents
+.codex
+.venv
+data
+.test-data
+__pycache__
+.env
+*.zip
+*.docx
+*.mm
+*.drawio.png

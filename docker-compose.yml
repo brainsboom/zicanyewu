@@ -1,0 +1,15 @@
+services:
+  asset-recovery:
+    build: .
+    container_name: zichanbaoquan-web
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-secret}
+      TZ: Asia/Shanghai
+    volumes:
+      - asset-recovery-data:/data
+
+volumes:
+  asset-recovery-data:

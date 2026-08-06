@@ -1,0 +1,16 @@
+.venv/
+data/
+.test-data/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.zip
+*.docx
+*.mm
+*.drawio.png
+.codex-*
+羊城支行不良贷款管理台账（样例）.xlsx
