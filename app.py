@@ -392,6 +392,16 @@ def init_db():
                 "INSERT INTO schema_migrations(migration_key,applied_at) VALUES(?,?)",
                 (migration_key, now),
             )
+        pending_cases = conn.execute(
+            "SELECT id,judicial_progress FROM cases WHERE handover_status='pending'"
+        ).fetchall()
+        conn.executemany(
+            "UPDATE cases SET mapped_initial_node_key=? WHERE id=?",
+            [
+                (initial_node_for_progress(item["judicial_progress"]), item["id"])
+                for item in pending_cases
+            ],
+        )
 
 
 def text_value(value):
@@ -417,13 +427,39 @@ def initial_node_for_progress(progress):
     value = text_value(progress)
     if not value or value == "未起诉":
         return "collection"
+
+    # Confirmed business mapping rules take precedence over fuzzy fallbacks.
+    if any(
+        phrase in value
+        for phrase in ("待客户经理递交材料", "诉讼资料整理中", "诉讼资料已交律所")
+    ):
+        return "legal_initiation"
+    if "已网上立案" in value and any(phrase in value for phrase in ("待受理", "待正式受理")):
+        return "materials_submitted"
+    if "已立案" in value and any(phrase in value for phrase in ("诉前调阶段", "待开庭")):
+        return "filing"
+    if "已开庭" in value and "诉讼和解" in value:
+        return "litigation_mediation"
+    if "已开庭" in value and "已判决" in value:
+        return "judgement_result"
+    if "已网上申请执行" in value and "未有案号" in value:
+        return "apply_execution"
+    if "执行和解" in value:
+        return "execution_settlement"
+    if "终结本次执行" in value:
+        return "execution_termination"
+    if "执行中" in value:
+        return "apply_execution"
+
     if "已起诉未进入执行阶段" in value:
         return "filing"
     if any(word in value for word in ("待客户经理", "资料整理")):
-        return "pretrial_approval"
+        return "legal_initiation"
     if "资料已交" in value:
         return "legal_initiation"
-    if any(word in value for word in ("网上立案", "已立案", "正式受理", "待开庭")):
+    if "网上立案" in value:
+        return "materials_submitted"
+    if any(word in value for word in ("已立案", "正式受理", "待开庭")):
         return "filing"
     if "已起诉" in value and "执行中" not in value:
         return "filing"
@@ -433,11 +469,9 @@ def initial_node_for_progress(progress):
         return "judgement_result"
     if any(word in value for word in ("申请执行", "未有案号")):
         return "apply_execution"
-    if "执行和解" in value:
-        return "execution_settlement"
     if any(word in value for word in ("终本", "终结本次执行", "执无可执")):
         return "execution_termination"
-    if any(word in value for word in ("执行中", "查封", "询价", "拍卖", "另案执行")):
+    if any(word in value for word in ("查封", "询价", "拍卖", "另案执行")):
         return "execution_route"
     if "暂缓诉讼" in value:
         return "collection"
